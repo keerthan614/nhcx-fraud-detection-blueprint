@@ -1,4 +1,4 @@
-<![CDATA[# 🔍 NHCX Fraud Detection Blueprint
+# 🔍 NHCX Fraud Detection Blueprint
 
 > **Real-Time Fraud Intelligence Powered by NHCX** — A comprehensive blueprint for leveraging India's National Health Claims Exchange to build a multi-layered fraud detection ecosystem, unlocking **₹8,000+ Cr** in annual savings.
 
@@ -79,4 +79,3 @@ MIT License — Built for the NHA NHCX Hackathon (PS-04)
 ---
 
 **Author:** Keerthan Reddy | **Participant ID:** NHA_304460
-]]>
