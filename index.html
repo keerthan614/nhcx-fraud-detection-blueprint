@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>NHA_304460 — Fraud Management & Detection via NHCX</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        :root {
+            --bg: #0a0a1a;
+            --card: #12122a;
+            --accent: #6366f1;
+            --cyan: #06b6d4;
+            --green: #10b981;
+            --red: #ef4444;
+            --amber: #f59e0b;
+            --text: #e2e8f0;
+            --muted: #94a3b8;
+            --grad: linear-gradient(135deg, #6366f1, #06b6d4)
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw
+        }
+
+        .slide {
+            display: none;
+            width: 100vw;
+            height: 100vh;
+            padding: 60px 80px;
+            position: relative;
+            flex-direction: column;
+            justify-content: center
+        }
+
+        .slide.active {
+            display: flex
+        }
+
+        .slide::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 20% 30%, rgba(99, 102, 241, .1), transparent 60%), radial-gradient(ellipse at 80% 70%, rgba(6, 182, 212, .08), transparent 60%);
+            pointer-events: none
+        }
+
+        .slide-num {
+            position: absolute;
+            bottom: 30px;
+            right: 50px;
+            font-size: .85rem;
+            color: var(--muted);
+            font-weight: 500
+        }
+
+        .logo-bar {
+            position: absolute;
+            top: 30px;
+            left: 50px;
+            right: 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center
+        }
+
+        .logo {
+            font-size: .85rem;
+            font-weight: 700;
+            background: var(--grad);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text
+        }
+
+        .tag {
+            font-size: .7rem;
+            padding: 4px 12px;
+            border-radius: 20px;
+            background: rgba(99, 102, 241, .15);
+            color: #818cf8;
+            border: 1px solid rgba(99, 102, 241, .3);
+            font-weight: 600
+        }
+
+        /* Title slide */
+        .title-slide .main-title {
+            font-size: 3rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 16px;
+            background: var(--grad);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text
+        }
+
+        .title-slide .subtitle {
+            font-size: 1.3rem;
+            color: var(--muted);
+            font-weight: 400;
+            margin-bottom: 40px;
+            max-width: 700px;
+            line-height: 1.5
+        }
+
+        .title-slide .meta {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap
+        }
+
+        .title-slide .meta span {
+            font-size: .75rem;
+            padding: 6px 14px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(255, 255, 255, .08);
+            font-weight: 500
+        }
+
+        /* Content slides */
+        h2 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 24px;
+            line-height: 1.2
+        }
+
+        h2 .hl {
+            background: var(--grad);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text
+        }
+
+        h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--cyan)
+        }
+
+        .grid2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px
+        }
+
+        .grid3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px
+        }
+
+        .grid4 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 16px
+        }
+
+        .box {
+            background: rgba(255, 255, 255, .03);
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: 14px;
+            padding: 22px;
+            transition: all .3s
+        }
+
+        .box:hover {
+            border-color: rgba(99, 102, 241, .3);
+            transform: translateY(-2px)
+        }
+
+        .box h3 {
+            margin-bottom: 8px
+        }
+
+        .box p,
+        .box li {
+            font-size: .82rem;
+            color: var(--muted);
+            line-height: 1.6
+        }
+
+        .box ul {
+            list-style: none;
+            padding: 0
+        }
+
+        .box li {
+            padding: 3px 0
+        }
+
+        .box li::before {
+            content: '→ ';
+            color: var(--accent)
+        }
+
+        .icon {
+            font-size: 1.8rem;
+            margin-bottom: 8px
+        }
+
+        .stat {
+            text-align: center;
+            padding: 20px
+        }
+
+        .stat .n {
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: var(--grad);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text
+        }
+
+        .stat .l {
+            font-size: .78rem;
+            color: var(--muted);
+            margin-top: 4px
+        }
+
+        .flow {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+            margin: 20px 0;
+            flex-wrap: wrap
+        }
+
+        .flow .step {
+            background: rgba(99, 102, 241, .1);
+            border: 1px solid rgba(99, 102, 241, .25);
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: .78rem;
+            font-weight: 600;
+            text-align: center
+        }
+
+        .flow .arrow {
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 1.2rem
+        }
+
+        .pill {
+            display: inline-block;
+            font-size: .68rem;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: 600;
+            margin-right: 4px
+        }
+
+        .pill-g {
+            background: rgba(16, 185, 129, .15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, .3)
+        }
+
+        .pill-r {
+            background: rgba(239, 68, 68, .15);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, .3)
+        }
+
+        .pill-a {
+            background: rgba(245, 158, 11, .15);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, .3)
+        }
+
+        .pill-b {
+            background: rgba(99, 102, 241, .15);
+            color: #818cf8;
+            border: 1px solid rgba(99, 102, 241, .3)
+        }
+
+        .table-wrap {
+            overflow: hidden;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, .08)
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: .8rem
+        }
+
+        th {
+            background: rgba(99, 102, 241, .12);
+            padding: 10px 14px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--cyan);
+            border-bottom: 1px solid rgba(255, 255, 255, .08)
+        }
+
+        td {
+            padding: 9px 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, .04);
+            color: var(--muted)
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, .02)
+        }
+
+        .bar {
+            height: 8px;
+            border-radius: 4px;
+            margin-top: 6px
+        }
+
+        .note {
+            font-size: .72rem;
+            color: var(--muted);
+            margin-top: 16px;
+            font-style: italic;
+            text-align: center
+        }
+
+        /* Navigation */
+        .nav {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            z-index: 100
+        }
+
+        .nav button {
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid rgba(255, 255, 255, .1);
+            color: var(--text);
+            padding: 8px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Inter';
+            font-size: .8rem;
+            font-weight: 500;
+            transition: all .2s
+        }
+
+        .nav button:hover {
+            background: rgba(99, 102, 241, .2);
+            border-color: rgba(99, 102, 241, .4)
+        }
+
+        .dots {
+            display: flex;
+            gap: 6px;
+            align-items: center
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .15);
+            transition: all .3s
+        }
+
+        .dot.a {
+            background: var(--accent);
+            box-shadow: 0 0 10px rgba(99, 102, 241, .5)
+        }
+
+        @media print {
+            .slide {
+                display: flex !important;
+                page-break-after: always;
+                height: 100vh;
+                width: 100vw
+            }
+
+            .nav {
+                display: none
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ══════════ SLIDE 1: SUMMARY ══════════ -->
+    <div class="slide title-slide active" id="s1">
+        <div class="logo-bar"><span class="logo">NHA_304460</span><span class="tag">Ideathon PS-04</span></div>
+        <div style="position:relative;z-index:1">
+            <p style="font-size:.85rem;color:var(--cyan);font-weight:600;margin-bottom:12px;letter-spacing:.05em">NHCX
+                FRAUD MANAGEMENT & DETECTION</p>
+            <h1 class="main-title">Real-Time Fraud Intelligence<br>Powered by NHCX</h1>
+            <p class="subtitle">Leveraging ABDM's standardised FHIR workflows, ABHA identity verification, HPR
+                practitioner registries, and HFR facility benchmarking to build a multi-layered, real-time fraud
+                detection ecosystem — unlocking <strong style="color:#34d399">₹8,000+ Cr</strong> in annual fraud
+                savings for Indian insurers.</p>
+            <div class="meta">
+                <span>📋 Standardised FHIR Claims</span>
+                <span>🆔 ABHA Identity Verification</span>
+                <span>👨‍⚕️ HPR Practitioner Intelligence</span>
+                <span>🏥 HFR Quality Benchmarking</span>
+            </div>
+        </div>
+        <div class="slide-num">1 / 6</div>
+    </div>
+
+    <!-- ══════════ SLIDE 2: BUSINESS PROBLEM ══════════ -->
+    <div class="slide" id="s2">
+        <div class="logo-bar"><span class="logo">NHA_304460</span><span class="tag">Business Problem</span></div>
+        <div style="position:relative;z-index:1">
+            <h2>The ₹25,000 Cr <span class="hl">Fraud Problem</span></h2>
+
+            <div class="grid4" style="margin-bottom:20px">
+                <div class="box stat">
+                    <div class="n">₹25K Cr</div>
+                    <div class="l">Estimated annual health insurance fraud in India</div>
+                </div>
+                <div class="box stat">
+                    <div class="n">8-10%</div>
+                    <div class="l">Claims estimated to be fraudulent (industry benchmark)</div>
+                </div>
+                <div class="box stat">
+                    <div class="n">60%</div>
+                    <div class="l">Fraud detected only post-payment (recovery rate &lt;15%)</div>
+                </div>
+                <div class="box stat">
+                    <div class="n">72 hrs</div>
+                    <div class="l">Avg. time for manual claim verification</div>
+                </div>
+            </div>
+
+            <div class="grid2">
+                <div class="box">
+                    <h3>🔴 Current Pain Points</h3>
+                    <ul>
+                        <li>No standardised data formats — each TPA/insurer uses proprietary schemas</li>
+                        <li>Identity fraud: fake UHID/patient IDs across hospitals</li>
+                        <li>Phantom providers billing from non-existent facilities</li>
+                        <li>Duplicate claims across insurers are invisible (no cross-platform linkage)</li>
+                        <li>Manual adjudication is slow, costly, and inconsistent</li>
+                    </ul>
+                </div>
+                <div class="box">
+                    <h3>🟡 Why Now? NHCX Changes the Game</h3>
+                    <ul>
+                        <li><span class="pill pill-b">NHCX</span> Standardised FHIR claim transactions across all
+                            participants</li>
+                        <li><span class="pill pill-g">ABHA</span> Single verified identity (1.5Bn+ ABHAs) for every
+                            beneficiary</li>
+                        <li><span class="pill pill-a">HPR</span> Verified registry of 2.3M+ practitioners with
+                            credentials</li>
+                        <li><span class="pill pill-r">HFR</span> Verified registry of 370K+ facilities with quality
+                            benchmarks</li>
+                        <li>All can be queried in <strong>real-time during claim processing</strong></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="slide-num">2 / 6</div>
+    </div>
+
+    <!-- ══════════ SLIDE 3: APPROACH ══════════ -->
+    <div class="slide" id="s3">
+        <div class="logo-bar"><span class="logo">NHA_304460</span><span class="tag">Approach</span></div>
+        <div style="position:relative;z-index:1">
+            <h2>Four-Layer <span class="hl">Fraud Detection</span> Engine</h2>
+
+            <div class="flow">
+                <div class="step">📄 FHIR Claim<br><small>via NHCX</small></div>
+                <div class="arrow">→</div>
+                <div class="step">🆔 ABHA<br><small>Identity Check</small></div>
+                <div class="arrow">→</div>
+                <div class="step">👨‍⚕️ HPR<br><small>Provider Check</small></div>
+                <div class="arrow">→</div>
+                <div class="step">🏥 HFR<br><small>Facility Check</small></div>
+                <div class="arrow">→</div>
+                <div class="step">📊 FHIR Analytics<br><small>Pattern Check</small></div>
+                <div class="arrow">→</div>
+                <div class="step" style="background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.3)">✅ Risk
+                    Score<br><small>Auto / Manual</small></div>
+            </div>
+
+            <div class="grid4" style="margin-top:16px">
+                <div class="box">
+                    <div class="icon">🆔</div>
+                    <h3>Layer 1: ABHA Identity</h3>
+                    <p><strong>Capability:</strong> Real-time ABHA lookup during claim intake</p>
+                    <p><strong>Detects:</strong> Fake patients, identity theft, phantom beneficiaries, duplicate
+                        policies</p>
+                    <p><strong>Unlocks:</strong> Cross-insurer de-duplication via single ABHA ID</p>
+                </div>
+                <div class="box">
+                    <div class="icon">👨‍⚕️</div>
+                    <h3>Layer 2: HPR Practitioner</h3>
+                    <p><strong>Capability:</strong> Verify practitioner credentials + speciality match</p>
+                    <p><strong>Detects:</strong> Unregistered doctors, specialty mismatch (dermatologist billing
+                        cardiology), outlier volumes</p>
+                    <p><strong>Unlocks:</strong> Provider behaviour scoring across ecosystem</p>
+                </div>
+                <div class="box">
+                    <div class="icon">🏥</div>
+                    <h3>Layer 3: HFR Facility</h3>
+                    <p><strong>Capability:</strong> HFR lookup for facility class, services, capacity</p>
+                    <p><strong>Detects:</strong> Phantom hospitals, overbilling beyond capacity, procedure mismatch
+                        (cath-lab billing from clinic)</p>
+                    <p><strong>Unlocks:</strong> Quality benchmarking — flag cost outliers per facility tier</p>
+                </div>
+                <div class="box">
+                    <div class="icon">📊</div>
+                    <h3>Layer 4: FHIR Analytics</h3>
+                    <p><strong>Capability:</strong> Standardised FHIR claims enable cross-insurer pattern detection</p>
+                    <p><strong>Detects:</strong> Duplicate claims, upcoding, unbundling, frequency anomalies</p>
+                    <p><strong>Unlocks:</strong> Ecosystem-level fraud intelligence (no siloed data)</p>
+                </div>
+            </div>
+        </div>
+        <div class="slide-num">3 / 6</div>
+    </div>
+
+    <!-- ══════════ SLIDE 4: BUSINESS IMPACT ══════════ -->
+    <div class="slide" id="s4">
+        <div class="logo-bar"><span class="logo">NHA_304460</span><span class="tag">Business Impact</span></div>
+        <div style="position:relative;z-index:1">
+            <h2>Measurable <span class="hl">Value Realisation</span></h2>
+
+            <div class="grid3" style="margin-bottom:16px">
+                <div class="box stat">
+                    <div class="n">₹8,000 Cr</div>
+                    <div class="l">Potential annual fraud savings (conservative: 3.2% of claims)</div>
+                </div>
+                <div class="box stat" style="border-color:rgba(6,182,212,.3)">
+                    <div class="n"
+                        style="background:linear-gradient(135deg,#06b6d4,#10b981);-webkit-background-clip:text;background-clip:text">
+                        72 hrs → 2 min</div>
+                    <div class="l">Claim verification time (real-time API)</div>
+                </div>
+                <div class="box stat" style="border-color:rgba(16,185,129,.3)">
+                    <div class="n"
+                        style="background:linear-gradient(135deg,#10b981,#34d399);-webkit-background-clip:text;background-clip:text">
+                        60% → 95%</div>
+                    <div class="l">Pre-payment fraud detection rate</div>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>NHCX Capability</th>
+                            <th>Fraud Type Addressed</th>
+                            <th>Annual Impact (est.)</th>
+                            <th>ROI Driver</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="pill pill-b">ABHA</span> Identity verification</td>
+                            <td>Identity fraud, phantom patients, duplicate policies</td>
+                            <td>₹2,500 Cr saved</td>
+                            <td>Eliminates 100% fake-ID claims at source</td>
+                        </tr>
+                        <tr>
+                            <td><span class="pill pill-a">HPR</span> Provider de-duplication</td>
+                            <td>Unregistered providers, specialty mismatch, outlier billing</td>
+                            <td>₹1,800 Cr saved</td>
+                            <td>Flags top 5% outlier practitioners automatically</td>
+                        </tr>
+                        <tr>
+                            <td><span class="pill pill-r">HFR</span> Facility benchmarking</td>
+                            <td>Phantom hospitals, capacity fraud, tier mismatch</td>
+                            <td>₹1,200 Cr saved</td>
+                            <td>Rejects claims from unverified/misclassified facilities</td>
+                        </tr>
+                        <tr>
+                            <td><span class="pill pill-g">FHIR Claims</span> Cross-insurer analytics</td>
+                            <td>Duplicate claims, upcoding, unbundling</td>
+                            <td>₹2,500 Cr saved</td>
+                            <td>First-ever ecosystem-level duplicate detection</td>
+                        </tr>
+                        <tr style="background:rgba(16,185,129,.05)">
+                            <td colspan="2"><strong>Total Fraud Savings Potential</strong></td>
+                            <td><strong>₹8,000 Cr/year</strong></td>
+                            <td><strong>32x ROI on ≈₹250 Cr platform cost</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="note">Based on IRDAI estimates of health insurance fraud (8-10% of ₹2.5L Cr GWP, FY24).
+                Conservative model assumes recovering 3.2%.</p>
+        </div>
+        <div class="slide-num">4 / 6</div>
+    </div>
+
+    <!-- ══════════ SLIDE 5: STRENGTHENING LEVERS ══════════ -->
+    <div class="slide" id="s5">
+        <div class="logo-bar"><span class="logo">NHA_304460</span><span class="tag">Strengthening Levers</span></div>
+        <div style="position:relative;z-index:1">
+            <h2>Making It <span class="hl">Even More Robust</span></h2>
+
+            <div class="grid3">
+                <div class="box">
+                    <div class="icon">🤖</div>
+                    <h3>AI/ML Fraud Scoring</h3>
+                    <ul>
+                        <li>Train models on standardised FHIR claim data across insurers</li>
+                        <li>Anomaly detection on billing patterns, diagnosis-procedure combos</li>
+                        <li>Continuous learning from adjudicator decisions</li>
+                        <li>Network analysis for provider-patient collusion rings</li>
+                    </ul>
+                </div>
+                <div class="box">
+                    <div class="icon">🔗</div>
+                    <h3>Ecosystem Intelligence Hub</h3>
+                    <ul>
+                        <li>Shared fraud blacklist across NHCX participants (privacy-preserving)</li>
+                        <li>Real-time alerts when flagged entities file new claims</li>
+                        <li>Consortium model: insurers contribute patterns, all benefit</li>
+                        <li>IRDAI regulatory dashboard for industry-wide fraud trends</li>
+                    </ul>
+                </div>
+                <div class="box">
+                    <div class="icon">📱</div>
+                    <h3>Patient-Side Verification</h3>
+                    <ul>
+                        <li>ABHA-linked claim notifications to patients (detect ghost claims)</li>
+                        <li>OTP-based treatment verification at discharge</li>
+                        <li>Patient app showing all claims filed under their ABHA</li>
+                        <li>Crowdsourced fraud reporting via ABHA app</li>
+                    </ul>
+                </div>
+                <div class="box">
+                    <div class="icon">⚡</div>
+                    <h3>Real-Time Pre-Auth Gates</h3>
+                    <ul>
+                        <li>Auto-approve low-risk claims (green path) — reduces TAT by 90%</li>
+                        <li>Escalate high-risk to human adjudicator with full evidence</li>
+                        <li>Block claims from blacklisted entities at gateway level</li>
+                        <li>Configurable risk thresholds per insurer</li>
+                    </ul>
+                </div>
+                <div class="box">
+                    <div class="icon">📊</div>
+                    <h3>Actuarial Gains</h3>
+                    <ul>
+                        <li>Standardised FHIR data → superior actuarial models</li>
+                        <li>Granular claims data by ICD/SNOMED codes across ecosystem</li>
+                        <li>Predictive pricing using verified facility tiers (HFR)</li>
+                        <li>Reduce combined ratio by 2-4 percentage points</li>
+                    </ul>
+                </div>
+                <div class="box">
+                    <div class="icon">🛡️</div>
+                    <h3>Compliance & Governance</h3>
+                    <ul>
+                        <li>Full audit trail of every NHCX transaction (immutable)</li>
+                        <li>IRDAI-ready fraud reporting via standardised taxonomies</li>
+                        <li>DPDPA-compliant: verified consent via ABHA</li>
+                        <li>Reduces regulatory penalties from fraud non-detection</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="slide-num">5 / 6</div>
+    </div>
+
+    <!-- ══════════ SLIDE 6: ECONOMIC MODEL ══════════ -->
+    <div class="slide" id="s6">
+        <div class="logo-bar"><span class="logo">NHA_304460</span><span class="tag">Economic Model & Conclusion</span>
+        </div>
+        <div style="position:relative;z-index:1">
+            <h2>5-Year <span class="hl">ROI Model</span></h2>
+
+            <div class="grid2" style="margin-bottom:16px">
+                <div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Metric</th>
+                                    <th>Year 1</th>
+                                    <th>Year 3</th>
+                                    <th>Year 5</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>NHCX Claim Volume</td>
+                                    <td>10M</td>
+                                    <td>40M</td>
+                                    <td>100M</td>
+                                </tr>
+                                <tr>
+                                    <td>Fraud Detected (pre-pay)</td>
+                                    <td>₹800 Cr</td>
+                                    <td>₹4,000 Cr</td>
+                                    <td>₹12,000 Cr</td>
+                                </tr>
+                                <tr>
+                                    <td>Operational Cost Savings</td>
+                                    <td>₹200 Cr</td>
+                                    <td>₹600 Cr</td>
+                                    <td>₹1,500 Cr</td>
+                                </tr>
+                                <tr>
+                                    <td>Platform Investment</td>
+                                    <td>₹250 Cr</td>
+                                    <td>₹150 Cr</td>
+                                    <td>₹100 Cr</td>
+                                </tr>
+                                <tr style="background:rgba(16,185,129,.08)">
+                                    <td><strong>Net Value Unlocked</strong></td>
+                                    <td><strong>₹750 Cr</strong></td>
+                                    <td><strong>₹4,450 Cr</strong></td>
+                                    <td><strong>₹13,400 Cr</strong></td>
+                                </tr>
+                                <tr style="background:rgba(99,102,241,.08)">
+                                    <td><strong>Cumulative ROI</strong></td>
+                                    <td><strong>3x</strong></td>
+                                    <td><strong>22x</strong></td>
+                                    <td><strong>56x</strong></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div>
+                    <div class="box" style="height:100%;display:flex;flex-direction:column;justify-content:center">
+                        <h3 style="margin-bottom:16px">💡 Key Takeaway</h3>
+                        <p style="font-size:1rem;line-height:1.7;color:var(--text)">
+                            NHCX is <strong>not just a claims exchange</strong> — it is the foundational <strong>fraud
+                                intelligence layer</strong> for Indian insurance.
+                        </p>
+                        <p style="font-size:.88rem;line-height:1.7;color:var(--muted);margin-top:12px">
+                            By combining <span class="pill pill-b">FHIR standardisation</span> <span
+                                class="pill pill-g">ABHA identity</span> <span class="pill pill-a">HPR providers</span>
+                            <span class="pill pill-r">HFR facilities</span>, insurers gain a multi-layered, real-time
+                            fraud detection capability that was previously impossible in India's fragmented health
+                            ecosystem.
+                        </p>
+                        <p style="font-size:.88rem;line-height:1.7;color:#34d399;margin-top:16px;font-weight:600">
+                            ₹8,000 Cr+ annual savings · 95% pre-payment detection · 32x ROI
+                        </p>
+                        <p style="font-size:.78rem;color:var(--muted);margin-top:20px">
+                            <strong>Participant:</strong> Keerthan Reddy | <strong>ID:</strong> NHA_304460
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-num">6 / 6</div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav">
+        <button onclick="go(-1)">← Prev</button>
+        <div class="dots" id="dots"></div>
+        <button onclick="go(1)">Next →</button>
+    </div>
+
+    <script>
+        let cur = 0; const slides = document.querySelectorAll('.slide'), dots = document.getElementById('dots');
+        slides.forEach((_, i) => { const d = document.createElement('div'); d.className = 'dot' + (i === 0 ? ' a' : ''); d.onclick = () => show(i); dots.appendChild(d) });
+        function show(n) { cur = Math.max(0, Math.min(n, slides.length - 1)); slides.forEach((s, i) => { s.classList.toggle('active', i === cur) }); dots.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('a', i === cur)) }
+        function go(d) { show(cur + d) }
+        document.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') go(1); if (e.key === 'ArrowLeft') go(-1) });
+    </script>
+</body>
+
+</html>
